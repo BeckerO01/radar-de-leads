@@ -1,86 +1,59 @@
 # 📡 Radar de Leads
 
-Ferramenta de prospecção que encontra empresas no **Google Maps**, descobre os contatos delas (**WhatsApp, e-mail, Instagram**) e destaca quem **não tem site** — os melhores clientes para quem vende criação de sites.
+Encontra empresas no **Google Maps**, visita os sites delas para achar **WhatsApp, e-mail e Instagram**, e destaca quem **não tem site** (ou só tem Instagram/link na bio): os melhores clientes para quem vende criação de sites.
 
-![Node.js](https://img.shields.io/badge/Node.js-22.13%2B-339933?style=flat&logo=nodedotjs&logoColor=white)
-![SQLite](https://img.shields.io/badge/SQLite-003B57?style=flat&logo=sqlite&logoColor=white)
-![Playwright](https://img.shields.io/badge/Playwright-2EAD33?style=flat&logo=playwright&logoColor=white)
-![Claude API](https://img.shields.io/badge/Claude%20API-D97757?style=flat)
-
-## ✨ Funcionalidades
-
-- 🔎 **Busca no Google Maps** por ramo + cidade (rápida ~20, padrão 60, completa 120 ou cidade inteira até 400 resultados)
-- 📞 **Coleta de contatos**: visita o site de cada empresa e extrai WhatsApp, e-mail e Instagram
-- 🎯 **Pontuação de 0 a 100** que classifica leads em quente, morno ou frio
-- 💬 **Mensagens de abordagem** prontas (ou geradas com IA) e envio direto pelo WhatsApp
-- 📋 **Funil de vendas (Kanban)**, follow-ups agendados e exportação em **CSV**
-- 🌐 **Site de demonstração com um clique**: gera e publica um site para o cliente em um subdomínio (Hostinger)
-- 📈 **Sites em teste por 7 dias** com contagem de visitas e cliques no WhatsApp
-- 💾 **Backup automático** diário (guarda 14 dias)
-
-## 🎯 Como a pontuação funciona
-
-| Critério | Pontos |
-|---|---|
-| Sem site | +35 |
-| Só rede social / link na bio | +30 |
-| WhatsApp (ou só telefone) | +20 (ou +10) |
-| Rede social | +8 |
-| E-mail | +5 |
-| Avaliações no Maps | até +15 |
-| Nota ≥ 4,5 | +5 |
-
-**Quente** ≥ 60 · **Morno** ≥ 40
-
-## 🚀 Como usar
-
-1. Instale o [Node.js](https://nodejs.org) (versão LTS, 22.13 ou superior).
-2. Baixe o projeto (**Code → Download ZIP**) ou clone o repositório.
+## Como usar no seu computador
+1. Instale o [Node.js](https://nodejs.org) (botão LTS). Só na primeira vez.
+2. Baixe o projeto (botão verde **Code** → **Download ZIP**) e descompacte.
 3. Dê dois cliques em **Iniciar Radar.bat** (Windows) ou **Iniciar Radar.command** (Mac).
 
-Na primeira vez ele instala tudo sozinho. Depois abre em **http://localhost:8090**.
+Na primeira vez ele instala tudo sozinho (alguns minutos). Depois abre o navegador em **http://localhost:8090**.
+Deixe a janela preta aberta enquanto usa; para desligar, feche a janela.
 
-Pelo terminal:
+Pelo terminal, se preferir: `npm run setup` (uma vez) e `npm start`.
 
-```bash
-npm run setup   # só na primeira vez
-npm start
-```
+1. **Nova busca**: escolha o que procura (ex.: `clínicas de estética, academias`), cidade e tamanho (Rápida ~20, Padrão 60, Completa 120, Cidade inteira até 400).
+2. A busca roda em segundo plano: lê nome, telefone, endereço, nota e avaliações no Maps e visita cada site (home + página de contato).
+3. Na tabela, os **Canais** mostram WhatsApp, e-mail, site e Instagram. Círculo tracejado vermelho = **sem site**; amarelo = **só rede social**.
+4. Clique num lead: veja os detalhes, gere a mensagem de abordagem e abra direto no WhatsApp. O lead vai para "Contatado" e o retorno é agendado.
+5. **Funil de vendas** (Kanban), **Follow-ups** e exportação em **CSV**.
 
-## ⚙️ Configuração
+### Pontuação (0–100)
+Sem site +35 · só rede social +30 · WhatsApp +20 (ou telefone +10) · rede social +8 · e-mail +5 · avaliações até +15 · nota ≥ 4,5 +5.
+Quente ≥ 60, morno ≥ 40.
 
-- **IA (opcional):** informe sua chave da API da Anthropic em *Configurações* ou defina `ANTHROPIC_API_KEY`. Sem chave, o app usa um modelo de mensagem pronto.
-- **Site de demonstração:** cole seu token da API da Hostinger em *Configurações* e confira o domínio.
-- **Acesso por servidor:** defina `RADAR_SENHA` (mínimo 8 caracteres) para liberar acesso externo com login. Veja `deploy/`.
-- **Ver o navegador trabalhando:** `RADAR_HEADFUL=1 npm start`
+### Mensagens com IA (opcional)
+Cole sua chave da API Claude em **Configurações** (ou defina `ANTHROPIC_API_KEY`). Sem chave, o app usa um modelo de mensagem pronto.
 
-> 🔒 Nunca coloque tokens ou chaves dentro do repositório. Eles ficam no banco local, fora da pasta do projeto.
+### Dados
+Tudo fica num banco de dados SQLite (`radar.db`) na pasta `RadarDeLeads`, dentro da sua pasta de usuário (ex.: `C:\Users\Pedro\RadarDeLeads`). Backup automático todo dia em `RadarDeLeads/backups` (guarda 14 dias) e botão "Baixar backup" em Configurações. Atualizar o programa não apaga nada. O servidor só aceita conexões do próprio computador.
 
-## 🗂️ Estrutura
+### Observações
+- A leitura do Google Maps depende da página do Google: se ele mudar o layout, a busca pode parar de achar campos.
+- Ler o Maps automaticamente vai contra os termos de uso do Google. Use com moderação (o app já espera entre uma empresa e outra) e por sua conta.
+- `RADAR_HEADFUL=1 npm start` mostra o navegador trabalhando.
 
-```
-src/
-├── server.js      # servidor e API
-├── scraper.js     # leitura do Google Maps e dos sites
-├── scoring.js     # classificação e pontuação
-├── ia.js          # mensagens com Claude
-├── hostinger.js   # publicação de sites de demonstração
-├── db.js          # banco SQLite
-└── site/          # gerador dos sites de demonstração
-public/            # interface web
-deploy/            # scripts de instalação em servidor
-```
+## Site de demonstração (com um clique)
+1. Em **Configurações**, cole o token da API da Hostinger (hPanel → Perfil → API) e confira o domínio (padrão: `pedroprendim.com`). Clique em **Testar conexão**.
+2. Abra um lead e clique em **Criar site de demonstração**.
+3. Responda as perguntas (já vêm preenchidas): endereço, nome, WhatsApp, serviços, horário, cor, texto "Quem somos", logo e fotos. **Ver prévia** mostra o site antes.
+4. Confirme. O programa monta o site (sem usar IA), cria `nomedocliente.pedroprendim.com` e envia os arquivos.
+5. Na tela final aparece a mensagem pronta com o link e o botão **Enviar no WhatsApp**.
 
-## 💾 Dados e privacidade
+O site é gerado a partir de `src/site/molde-aurora.html` com os perfis de ramo (`src/site/gerador.js`) e fica fora do Google (noindex).
 
-Tudo fica em um banco SQLite local na sua pasta de usuário (`RadarDeLeads/radar.db`). Atualizar o programa não apaga nada, e por padrão o servidor só aceita conexões do próprio computador.
+## Sites em teste (7 dias)
+Cada site de demonstração conta as visitas e os cliques no WhatsApp (robôs e as suas próprias visitas pelo programa não contam).
+Depois de 7 dias: **com visita**, o site fica **fixado** e aparece um aviso na tela inicial; **sem visita**, ele é apagado sozinho (arquivos e endereço).
 
-## ⚠️ Avisos
+## Ligar junto com o computador
+- Windows: dois cliques em **Iniciar com o Windows.bat**. Ele liga o Radar escondido toda vez que o computador iniciar e cria o atalho **Radar de Leads** na área de trabalho. Para desfazer: **Parar inicio automatico.bat**.
+- Mac: **Iniciar com o Mac.command**.
 
-- A leitura do Google Maps depende do layout da página: se o Google mudar, a busca pode parar de achar alguns campos.
-- Ler o Maps de forma automática pode ir contra os termos de uso do Google. Use com moderação e por sua conta e risco.
-- Respeite a LGPD ao contatar empresas e pessoas.
+## Enviar para o Claude (usar no celular)
+1. No programa, filtre os leads e clique em **Enviar ao Claude**: os leads são copiados e um arquivo `radar-leads-AAAA-MM-DD.json` é baixado.
+2. O Radar no Claude abre (https://claude.ai/artifact/ERs5tuq5h5d897HRbZSsLp). Em **Importar do PC**, cole (Ctrl+V) ou escolha o arquivo.
+3. Os leads ficam salvos na sua conta Claude: abra o mesmo link no celular, gere a mensagem com IA (sem chave de API) e mande pelo WhatsApp.
 
-## 👤 Autor
-
-**Pedro Prendim** — [pedroprendim.com](https://pedroprendim.com) · [LinkedIn](https://linkedin.com/in/p3dr0b3ck3r) · [pedrobeckerprendim@gmail.com](mailto:pedrobeckerprendim@gmail.com)
+Importar de novo atualiza os dados (telefone, site, nota) sem apagar etapa, anotações e mensagens.
+O código do artefato está em `artifact/radar-de-leads.html`.
